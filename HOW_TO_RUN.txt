@@ -1,0 +1,391 @@
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                        FeatureFlow AI — HOW TO RUN                             ║
+║              Complete setup guide from zero to running app                     ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  REQUIREMENTS BEFORE YOU START
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  - Python 3.10 or higher
+      Check:   python --version
+      Install: https://www.python.org/downloads/
+
+  - pip (comes with Python)
+      Check:   pip --version
+
+  - Internet connection (for NVIDIA + HuggingFace API calls)
+
+  - NVIDIA API Key  →  https://build.nvidia.com  (free account)
+  - HuggingFace API Key  →  https://huggingface.co/settings/tokens  (free account)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FOLDER STRUCTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Workflow_engine/
+  │
+  ├── app.py                  ← MAIN FILE — this is what you run
+  │
+  ├── pages/
+  │   ├── upload_page.py      ← Upload files or load from local folder path
+  │   ├── analyze_page.py     ← Generate feature workflows
+  │   ├── flowmap_page.py     ← Visual flow map of all features
+  │   ├── library_page.py     ← History of all analyzed features
+  │   ├── chat_page.py        ← AI chat grounded in your project
+  │   └── settings_page.py    ← API keys and model config
+  │
+  ├── utils/
+  │   ├── llm_client.py       ← NVIDIA + HuggingFace API calls
+  │   ├── prompts.py          ← All LLM prompt templates
+  │   ├── file_processor.py   ← File reading + local folder scanner
+  │   ├── project_store.py    ← Persistent TinyDB storage
+  │   ├── flow_builder.py     ← Graph data builder
+  │   ├── vector_store.py     ← Document search store
+  │   └── knowledge_base.py   ← Knowledge base manager
+  │
+  ├── project_store/          ← AUTO-CREATED — stores uploaded files permanently
+  │   ├── knowledge.json
+  │   ├── features_index.json
+  │   └── workflows.json
+  │
+  ├── .streamlit/
+  │   └── config.toml         ← Streamlit theme config (dark mode)
+  │
+  ├── .env                    ← YOUR API KEYS GO HERE (create from .env.example)
+  ├── .env.example            ← Template for .env
+  ├── requirements.txt        ← All Python dependencies
+  └── HOW_TO_RUN.txt          ← This file
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 1 — OPEN TERMINAL IN THE PROJECT FOLDER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Windows:
+    - Open File Explorer → navigate to the Workflow_engine folder
+    - Click the address bar → type "cmd" → press Enter
+    OR
+    - Press Win + R → type "cmd" → press Enter
+    - Then type:  cd P:\AI_Innovation_project\Workflow_engine
+
+  Mac / Linux:
+    - Open Terminal
+    - Type:  cd /path/to/Workflow_engine
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 2 — CREATE A VIRTUAL ENVIRONMENT (recommended, do once)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Windows:
+    python -m venv venv
+    venv\Scripts\activate
+
+  Mac / Linux:
+    python3 -m venv venv
+    source venv/bin/activate
+
+  You will see (venv) appear at the start of your terminal line.
+  This keeps all dependencies isolated from your system Python.
+
+  NOTE: Every time you open a new terminal, run the activate command again.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 3 — INSTALL DEPENDENCIES (do once)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  pip install -r requirements.txt
+
+  This installs:
+    - streamlit          → web app framework
+    - python-dotenv      → loads .env file
+    - tinydb             → local persistent database (no setup needed)
+    - requests           → HTTP calls to NVIDIA + HuggingFace APIs
+    - pypdf              → read PDF files
+    - python-docx        → read .docx files
+    - pyvis              → graph visualization
+    - networkx           → graph data structures
+
+  If you get a permission error on Windows, try:
+    pip install -r requirements.txt --user
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 4 — CREATE YOUR .env FILE (do once)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Windows (Command Prompt):
+    copy .env.example .env
+
+  Mac / Linux:
+    cp .env.example .env
+
+  Then open .env in any text editor (Notepad, VS Code, etc.) and fill in:
+
+    NVIDIA_API_KEY=nvapi-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    HUGGINGFACE_API_KEY=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+  WHERE TO GET THE KEYS:
+    NVIDIA API Key:
+      1. Go to https://build.nvidia.com
+      2. Sign up for a free account
+      3. Click "API Keys" in the top right
+      4. Click "Generate Key"
+      5. Copy the key (starts with "nvapi-")
+
+    HuggingFace API Key:
+      1. Go to https://huggingface.co/settings/tokens
+      2. Sign up / log in
+      3. Click "New token"
+      4. Select "Read" access
+      5. Copy the key (starts with "hf_")
+
+  IMPORTANT: Never share your .env file or commit it to Git.
+             The .gitignore already excludes it.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 5 — RUN THE APP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Make sure you are inside the Workflow_engine folder, then run:
+
+    streamlit run app.py
+
+  The app will open automatically in your browser at:
+    http://localhost:8501
+
+  If it doesn't open automatically, copy that URL and paste it in your browser.
+
+  To stop the app: press Ctrl + C in the terminal.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STEP 6 — USING THE APP
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The app has 6 pages in the left sidebar:
+
+  1. 📤 Upload Project
+     ─────────────────
+     Two ways to load your project:
+
+     TAB A — "Upload Files":
+       - Drag and drop individual files into the uploader
+       - Supports: .py .js .ts .jsx .tsx .json .yaml .env .md .txt .pdf .docx .sql .html .css
+
+     TAB B — "Load from Local Path":
+       - Paste a full folder path, e.g.:  P:\KUSHITH_NAL_TESTING_PURPOSE
+       - The app will scan ALL sub-folders recursively
+       - Files are stored with their full relative path (e.g. src/api/routes/auth.py)
+       - Skips: node_modules, .git, __pycache__, venv, dist, build
+       - Click "Preview folder structure" to see what will be loaded
+       - Click "Load & Index from Path" to store and train the AI
+
+     After loading, click "Store & Index" — the AI will:
+       - Read every file
+       - Extract all existing features
+       - Build a feature map
+       - Store everything permanently (survives app restarts)
+
+  2. ⚡ Analyze Feature
+     ──────────────────
+     - Enter a feature name (e.g. "User Authentication")
+     - Enter a description (optional but improves accuracy)
+     - List sub-features one per line (e.g. Login, Register, Password Reset)
+     - Choose analysis depth: Quick / Standard / Deep / Comprehensive
+     - Click "Generate Feature Workflow"
+
+     The AI will generate:
+       - Step-by-step workflow with exact file paths
+       - Codebase analysis (detected framework, DB, auth pattern)
+       - UI placement recommendation
+       - API endpoint design
+       - Database schema
+       - Conflict detection with existing features
+       - Test strategy
+       - Full implementation order
+
+     Results are saved permanently — re-opening the app shows previous analyses.
+
+  3. 🗺️ Flow Map
+     ───────────
+     - Visual map of all features and their relationships
+     - Three views: Flow Diagram, Network Graph, Hierarchy Tree
+     - Click a feature to see its workflow steps
+     - Conflicts shown in red, safe features in green
+
+  4. 📚 Feature Library
+     ───────────────────
+     - All previously analyzed features
+     - Search by name
+     - Export any analysis as JSON
+     - Re-open any previous workflow
+
+  5. 💬 AI Chat
+     ──────────
+     - Ask anything about your project
+     - AI answers using your actual uploaded files
+     - Quick buttons: "What features exist?", "Show analyzed workflows", "Any conflicts?"
+
+  6. ⚙️ Settings
+     ───────────
+     - Set/update API keys without editing .env
+     - Choose NVIDIA model (default: meta/llama-3.3-70b-instruct)
+     - Choose HuggingFace model (default: mistralai/Mistral-7B-Instruct-v0.3)
+     - Set max context tokens (default: 6000, increase for large projects)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WHERE DATA IS STORED (local, no cloud)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  All data is stored locally on your machine in JSON files:
+
+  project_store/
+  ├── knowledge.json        ← All uploaded project files (full content)
+  ├── features_index.json   ← AI-extracted feature map
+  └── workflows.json        ← All analyzed feature workflows
+
+  chroma_store/
+  └── project_store.json    ← Document search index
+
+  knowledge_store/
+  ├── documents.json        ← Document metadata
+  ├── workflows.json        ← Workflow history
+  ├── insights.json         ← Project insights
+  └── chat_history.json     ← Chat conversation history
+
+  To clear all stored data:
+    - Go to Upload Project page
+    - Click "View stored files" expander
+    - Click "Clear All Stored Files" (requires double-click to confirm)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  COMMON ERRORS AND FIXES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ERROR: "streamlit: command not found"
+  FIX:   pip install streamlit
+         OR use:  python -m streamlit run app.py
+
+  ERROR: "NVIDIA API key not set"
+  FIX:   Open .env file and add:  NVIDIA_API_KEY=nvapi-your-key-here
+         OR go to Settings page in the app and enter the key there
+
+  ERROR: "ModuleNotFoundError: No module named 'tinydb'"
+  FIX:   pip install -r requirements.txt
+
+  ERROR: "Path not found" when loading local folder
+  FIX:   Make sure the path exists and uses correct slashes
+         Windows example:  P:\MyProject   or   P:/MyProject
+         Do NOT wrap in quotes inside the text box
+
+  ERROR: "ConnectionError" or "Max retries exceeded"
+  FIX:   This means no internet connection or the API is down
+         Check your internet, then try again
+         The lottie animations are disabled (they required internet) — this is normal
+
+  ERROR: "JSONDecodeError" or "Could not parse JSON"
+  FIX:   The LLM returned malformed output — click Generate again
+         Try increasing Max Context Tokens in Settings to 8000+
+
+  ERROR: App is slow on large projects
+  FIX:   In Settings, set Max Context Tokens to 4000 for faster responses
+         Use "Quick" analysis depth for faster results
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  QUICK COMMAND REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  First time setup (run these once, in order):
+  ┌─────────────────────────────────────────────────────────────┐
+  │  cd P:\AI_Innovation_project\Workflow_engine                │
+  │  python -m venv venv                                        │
+  │  venv\Scripts\activate                                      │
+  │  pip install -r requirements.txt                            │
+  │  copy .env.example .env                                     │
+  │  (edit .env and add your API keys)                          │
+  │  streamlit run app.py                                       │
+  └─────────────────────────────────────────────────────────────┘
+
+  Every time after that (just these):
+  ┌─────────────────────────────────────────────────────────────┐
+  │  cd P:\AI_Innovation_project\Workflow_engine                │
+  │  venv\Scripts\activate                                      │
+  │  streamlit run app.py                                       │
+  └─────────────────────────────────────────────────────────────┘
+
+  Run on a specific port (if 8501 is busy):
+    streamlit run app.py --server.port 8502
+
+  Run without opening browser automatically:
+    streamlit run app.py --server.headless true
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SUPPORTED FILE TYPES FOR UPLOAD / LOCAL PATH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Code:          .py .js .ts .jsx .tsx .java .cpp .c .h .go .rs .rb .php .swift .kt
+  Web:           .html .css
+  Config:        .json .yaml .yml .toml .env .ini
+  Docs:          .md .txt .pdf .docx
+  Data:          .sql .csv .xml
+  Shell:         .sh .bash
+
+  Auto-skipped folders:
+    node_modules  .git  __pycache__  venv  .venv  env  dist  build
+    .next  .nuxt  .idea  .vscode  coverage  .pytest_cache
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MODELS USED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  NVIDIA (heavy tasks — workflow analysis, conflict detection):
+    Default:  meta/llama-3.3-70b-instruct
+    Options:  meta/llama-3.1-405b-instruct  (most powerful)
+              nvidia/llama-3.1-nemotron-70b-instruct
+              mistralai/mixtral-8x22b-instruct-v0.1
+              google/gemma-2-27b-it
+
+  HuggingFace (light tasks — project indexing, quick summaries):
+    Default:  mistralai/Mistral-7B-Instruct-v0.3
+    Options:  microsoft/phi-3-mini-128k-instruct
+              Qwen/Qwen2.5-7B-Instruct
+              google/gemma-2-2b-it
+
+  Change models anytime in the Settings page (⚙️) without restarting.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TIPS FOR BEST RESULTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  - Load your ENTIRE project folder using "Load from Local Path" — the more
+    files the AI sees, the more accurate the workflow will be
+
+  - Fill in the "Project Description" field when uploading — it helps the AI
+    understand the high-level context (e.g. "Real estate platform with Django
+    backend and React frontend using PostgreSQL")
+
+  - Use "Comprehensive" depth for the most detailed, file-specific workflows
+
+  - For large projects (100+ files), set Max Context Tokens to 8000+ in Settings
+
+  - The AI remembers all previous analyses — if you ask for a feature that was
+    already analyzed, it will show the previous result and re-analyze with the
+    latest project context
+
+  - Use the AI Chat page to ask questions like:
+      "What files handle authentication in my project?"
+      "Which features might conflict with a new payment system?"
+      "What database models already exist?"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
